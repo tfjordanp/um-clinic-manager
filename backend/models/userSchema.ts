@@ -8,6 +8,7 @@ export interface IUser extends Document {
     avatarUrl: string;
     createdAt: Date;
     lastLogin: Date;
+    description: string;
 }
 
 /**
@@ -32,6 +33,10 @@ const UserSchema: Schema = new Schema({
     fullName: {
         type: String,
         required: true,
+    },
+    description: {
+        type: String,
+        required: false,
     },
     avatarUrl: {
         type: String,

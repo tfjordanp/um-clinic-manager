@@ -3,7 +3,6 @@ import mongoose, { Schema, Document, Types } from 'mongoose';
 export interface IPrescription extends Document {
     tokenRef: Types.ObjectId;
     doctorRef: Types.ObjectId;
-    patientRef: Types.ObjectId;
     prescriptionDetails: string;
     datePrescribed: Date;
 }
@@ -24,13 +23,6 @@ const PrescriptionSchema: Schema = new Schema({
     doctorRef: {
         type: Schema.Types.ObjectId,
         ref: 'User', 
-        required: true,
-    },
-    
-    // Relationship: For history retrieval, directly link to the Patient
-    patientRef: {
-        type: Schema.Types.ObjectId,
-        ref: 'Patient',
         required: true,
     },
 

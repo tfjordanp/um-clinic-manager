@@ -8,10 +8,8 @@ export interface IChargeDetail {
 
 export interface IBilling extends Document {
     tokenRef: Types.ObjectId;
-    patientRef: Types.ObjectId;
     receptionistRef: Types.ObjectId;
     chargeDetails: IChargeDetail[];
-    totalAmount: number;
     generatedAt: Date;
     paymentStatus: 'Paid' | 'Pending' | 'Waived';
 }
@@ -28,13 +26,6 @@ const BillingSchema: Schema = new Schema({
         required: true,
         unique: true, 
     },
-    
-    // Relationship: For quick history, directly link to the Patient
-    patientRef: {
-        type: Schema.Types.ObjectId,
-        ref: 'Patient',
-        required: true,
-    },
 
     // Relationship: Bill created by one Receptionist
     receptionistRef: {
@@ -47,12 +38,6 @@ const BillingSchema: Schema = new Schema({
         service: { type: String, required: true },
         amount: { type: Number, required: true },
     }],
-    
-    totalAmount: {
-        type: Number,
-        required: true,
-        min: 0,
-    },
     
     generatedAt: {
         type: Date,
