@@ -1,7 +1,7 @@
-import { Request, Response } from 'express';
+import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import UserModel, { IUser } from '../models/user.ts';
+import UserModel, { type IUser } from '../models/user.ts';
 import { JWT_SECRET, JWT_EXPIRES_IN } from '../config/config.ts';
 
 // Helper function to generate a JWT token
@@ -12,7 +12,7 @@ const generateToken = (id: string, role: string): string => {
 };
 
 
-export const registerUser = async (req: Request, res: Response): Promise<void> => {
+export const registerUser = async (req: express.Request, res: express.Response): Promise<void> => {
     const { email, password, fullName, userRole } = req.body;
 
     if (!email || !password || !fullName || !userRole) {
@@ -59,7 +59,7 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
 /**
  * Handles user login, verifies credentials, and issues a JWT token.
  */
-export const loginUser = async (req: Request, res: Response): Promise<void> => {
+export const loginUser = async (req:express.Request, res:express.Response): Promise<void> => {
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -113,7 +113,7 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
  * Gets the profile of the currently logged-in user.
  * Assumes 'protect' middleware has run and attached user data.
  */
-export const getMe = async (req: Request, res: Response): Promise<void> => {
+export const getMe = async (req:express.Request, res:express.Response): Promise<void> => {
     // The user object is already attached by the 'protect' middleware
     const user = (req as any).user; 
 

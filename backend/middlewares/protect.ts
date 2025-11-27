@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import express from 'express';
 import jwt from 'jsonwebtoken';
 import UserModel from '../models/user.ts';
 import { JWT_SECRET } from '../config/config.ts';
@@ -7,7 +7,7 @@ import { JWT_SECRET } from '../config/config.ts';
 /**
  * Middleware to protect routes: Verifies the JWT token and attaches user data to the request.
  */
-export const protect = async (req: Request, res: Response, next: () => void): Promise<void> => {
+const protect = async (req: express.Request, res: express.Response, next: () => void): Promise<void> => {
     let token;
 
     // Check for the token in the 'Authorization' header
@@ -43,3 +43,5 @@ export const protect = async (req: Request, res: Response, next: () => void): Pr
         res.status(401).json({ message: 'Not authorized, no token provided.' });
     }
 };
+
+export default protect;
