@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IUser extends Document {
-    username: string;
+    email: string;
     passwordHash: string;
     userRole: 'Doctor' | 'Receptionist';
     fullName: string;
@@ -15,11 +15,10 @@ export interface IUser extends Document {
  * User Schema: Represents clinic personnel (Doctor or Receptionist).
  */
 const UserSchema: Schema = new Schema({
-    username: {
+    email: {
         type: String,
         required: true,
         unique: true,
-        trim: true,
     },
     passwordHash: { 
         type: String,

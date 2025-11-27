@@ -53,5 +53,6 @@ const BillingSchema: Schema = new Schema({
 
 const modelName = 'Billing';
 const BillingModel = (mongoose.models[modelName] as mongoose.Model<IBilling>) || mongoose.model<IBilling>(modelName, BillingSchema);
+// to deal with nodemon reloading
 
 export default BillingModel;
