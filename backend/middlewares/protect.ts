@@ -28,7 +28,7 @@ const protect = async (req: express.Request, res: express.Response, next: () => 
             }
 
             // Attach the user object to the request for subsequent middleware/controller use
-            (req as any).user = user;
+            (req as any).user = {id: user._id,email: user.email,fullName: user.fullName, userRole: user.userRole, createdAt: user.createdAt, lastLogin: user.lastLogin};
             
             next();
 

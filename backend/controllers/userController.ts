@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import UserModel, { type IUser } from '../models/user.ts';
 import { JWT_SECRET, JWT_EXPIRES_IN } from '../config/config.ts';
 
+
 // Helper function to generate a JWT token
 const generateToken = (id: string, role: string): string => {
     return jwt.sign({ id, role }, JWT_SECRET, {
@@ -51,7 +52,7 @@ export const registerUser = async (req: express.Request, res: express.Response):
 
     } catch (error) {
         console.error('[REGISTER ERROR]', error);
-        res.status(500).json({ message: 'Server error during registration.' });
+        res.status(500).json({ message: (error as any).message });
     }
 };
 
@@ -71,7 +72,7 @@ export const loginUser = async (req:express.Request, res:express.Response): Prom
         const user = await UserModel.findOne({ email });
 
         if (!user) {
-            res.status(401).json({ message: 'Invalid credentials.' });
+            res.status(401).json({ message: 'This account is not registered' });
             return;
         }
 
@@ -79,7 +80,7 @@ export const loginUser = async (req:express.Request, res:express.Response): Prom
         const isMatch = await bcrypt.compare(password, user.passwordHash);
 
         if (!isMatch) {
-            res.status(401).json({ message: 'Invalid credentials.' });
+            res.status(401).json({ message: 'Wrong Password' });
             return;
         }
 
