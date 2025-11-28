@@ -14,14 +14,19 @@ connectDB();
 app.use(express.json());
 app.use(cors());
 
-app.use('/api/v1/users', userRouter);
-
-app.use((req: express.Request, res: express.Response) => {
-    res.status(404).json({ message: `Not Found - The requested URL ${req.originalUrl} does not exist.` });
+app.get('/',(_,res)=>{
+    res.json({good: 'BOOM'});
 });
 
-app.listen(PORT, () => {
-    console.log(`Server is connected on port ${PORT}`);
-});
+app.use('/api/v1/user', userRouter);
 
+
+app.listen(PORT, err => {
+    if (err){
+        console.error(err);
+    }
+    else{
+        console.log(`Server is connected on port ${PORT}`);
+    }
+});
 
