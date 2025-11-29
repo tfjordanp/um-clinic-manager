@@ -1,12 +1,15 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 
+export type TokenStatus = 'Waiting' | 'In Consultation' | 'Completed' | 'Cancelled';
+
 export interface IToken extends Document {
-    tokenNumber: number;
     patientRef: Types.ObjectId; // Reference to Patient
     receptionistRef: Types.ObjectId; // Reference to User (Receptionist)
     doctorRef: Types.ObjectId; // Reference to Doctor (Assigned doctor)
     assignedAt: Date;
-    status: 'Waiting' | 'In Consultation' | 'Completed' | 'Cancelled';
+    status: TokenStatus;
+    startedConsultationAt: Date;
+    completedConsultationAt: Date;
 }
 
 
@@ -14,11 +17,6 @@ export interface IToken extends Document {
  * Token Schema: Represents a single patient visit/consultation request.
  */
 const TokenSchema: Schema = new Schema({
-    tokenNumber: {
-        type: Number,
-        required: true,
-    },
-    
     patientRef: {
         type: Schema.Types.ObjectId,
         ref: 'Patient',
@@ -40,6 +38,16 @@ const TokenSchema: Schema = new Schema({
     assignedAt: {
         type: Date,
         default: Date.now,
+    },
+
+    startedConsultationAt: {
+        type: Date,
+        required: false,
+    },
+
+    completedConsultationAt: {
+        type: Date,
+        required: false,
     },
     
     status: {

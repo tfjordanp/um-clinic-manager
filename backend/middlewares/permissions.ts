@@ -38,6 +38,11 @@ export const authorizeRole = (requiredRoles: Array<'Doctor' | 'Receptionist'>) =
 export const isReceptionist = authorizeRole(['Receptionist']);
 
 /**
+ * Middleware to check if the user is a Doctor.
+ */
+export const isDoctor = authorizeRole(['Doctor']);
+
+/**
  * Middleware to check if the user is either a Doctor or a Receptionist (Clinic Staff).
  */
 export const isClinicStaff = authorizeRole(['Doctor', 'Receptionist']);

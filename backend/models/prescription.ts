@@ -19,13 +19,6 @@ const PrescriptionSchema: Schema = new Schema({
         unique: true, 
     },
 
-    // Relationship: Prescription created by one Doctor
-    doctorRef: {
-        type: Schema.Types.ObjectId,
-        ref: 'User', 
-        required: true,
-    },
-
     prescriptionDetails: {
         type: String, 
         required: true,
