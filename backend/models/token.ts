@@ -1,15 +1,19 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 
 export type TokenStatus = 'Waiting' | 'In Consultation' | 'Completed' | 'Cancelled';
+export type PaymentStatus = 'Paid' | 'Pending' | 'Waived';
 
 export interface IToken extends Document {
     patientRef: Types.ObjectId; // Reference to Patient
     receptionistRef: Types.ObjectId; // Reference to User (Receptionist)
     doctorRef: Types.ObjectId; // Reference to Doctor (Assigned doctor)
+    billerRef: Types.ObjectId;  //Reference of receptionist who billed the token
     assignedAt: Date;
     status: TokenStatus;
     startedConsultationAt: Date;
     completedConsultationAt: Date;
+    paymentStatus: PaymentStatus;
+    totalAmount: number;
 }
 
 
@@ -56,6 +60,24 @@ const TokenSchema: Schema = new Schema({
         default: 'Waiting',
         enum: ['Waiting', 'In Consultation', 'Completed', 'Cancelled'],
     },
+
+    //Billing Details
+
+    paymentStatus: {
+        type: String,
+        default: 'Pending',
+        enum: ['Paid', 'Pending', 'Waived'],
+    },
+
+    totalAmount: {
+        type: Number,
+    },
+
+    billerRef:{
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+        required: false,
+    }
 });
 
 const modelName = 'Token';

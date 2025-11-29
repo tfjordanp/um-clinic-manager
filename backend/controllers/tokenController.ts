@@ -1,6 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import TokenModel, { IToken, TokenStatus } from '../models/token.ts';
+import TokenModel, { IToken, PaymentStatus, TokenStatus } from '../models/token.ts';
 import UserModel from '../models/user.ts'; // To verify if doctorId is valid
 import PatientModel from '../models/patient.ts'; // To verify if patientId is valid
 import { AuthRequest } from '../middlewares/permissions.ts';
@@ -146,5 +146,93 @@ export const updateTokenStatus = async (req: AuthRequest, res: express.Response)
     } catch (error) {
         console.error('[UPDATE TOKEN STATUS ERROR]', error);
         res.status(500).json({ message: 'Server error updating token status.' });
+    }
+};
+
+/**
+ * @route PUT /api/v1/tokens/:id/billing
+ * @description Updates the payment status and total amount for a token.
+ * @access Private (Receptionist Only)
+ */
+export const updateTokenBillingStatus = async (req: AuthRequest, res: express.Response): Promise<void> => {
+    const tokenId = req.params.id;
+    const { paymentStatus, totalAmount } = req.body;
+    const billerId = (req as any).user._id; // Get the ID of the logged-in user (the biller/receptionist)
+
+    const allowedPaymentStatuses: PaymentStatus[] = ['Paid', 'Waived'];
+
+    if (!paymentStatus || !allowedPaymentStatuses.includes(paymentStatus)) {
+        res.status(400).json({ message: `Invalid paymentStatus. Must be one of: ${allowedPaymentStatuses.join(', ')}` });
+        return;
+    }
+    
+    // Total amount is only required if paymentStatus is not 'Paid' or 'Waived'
+    if (paymentStatus === 'Pending' && totalAmount === undefined) {
+         res.status(400).json({ message: 'Total amount is required when setting status to Pending.' });
+         return;
+    }
+
+    try {
+        if (!mongoose.Types.ObjectId.isValid(tokenId)) {
+            res.status(400).json({ message: 'Invalid Token ID format.' });
+            return;
+        }
+
+        // --- NEW LOGIC: Prevent update if already Paid or Waived ---
+        const token = await TokenModel.findById(tokenId).select('paymentStatus');
+
+        if (!token) {
+            res.status(404).json({ message: 'Token not found.' });
+            return;
+        }
+
+        if (token.paymentStatus === 'Paid' || token.paymentStatus === 'Waived') {
+            res.status(400).json({ 
+                message: `Billing status cannot be updated as the token is already marked as ${token.paymentStatus}.` 
+            });
+            return;
+        }
+        // --- END NEW LOGIC ---
+        
+        // Include billerRef and paymentStatus
+        const updateData: Partial<IToken> = { 
+            paymentStatus,
+            // New requirement: set the billerRef to the logged-in receptionist's ID
+            billerRef: billerId 
+        };
+
+        if (!totalAmount && paymentStatus==='Paid'){
+            res.status(400).json({ message: `Invalid Amount. An amount must be specified if the status is Paid` });
+            return;
+        }
+
+        // Only update totalAmount if it's explicitly provided
+        if (totalAmount !== undefined && totalAmount !== null) {
+            updateData.totalAmount = totalAmount;
+        }
+
+        const updatedToken = await TokenModel.findByIdAndUpdate(
+            tokenId,
+            updateData,
+            { new: true } // Return the updated document
+        );
+
+        if (!updatedToken) {
+            res.status(404).json({ message: 'Token not found.' });
+            return;
+        }
+
+        res.status(200).json({ 
+            id: updatedToken._id,
+            paymentStatus: updatedToken.paymentStatus,
+            totalAmount: updatedToken.totalAmount,
+            // Include the ID of the biller in the response for verification
+            billerRef: updatedToken.billerRef,
+            message: `Token billing status updated to ${updatedToken.paymentStatus} by Biller ${billerId}.` 
+        });
+
+    } catch (error) {
+        console.error('[UPDATE BILLING STATUS ERROR]', error);
+        res.status(500).json({ message: 'Server error updating billing status.' });
     }
 };
