@@ -12,7 +12,7 @@ const router = Router();
 // Route: POST /api/v1/tokens
 // Access: Private (Receptionist Only)
 // Description: Allows a receptionist to issue a new token.
-router.post('/create', protect, isReceptionist, createToken);
+router.post('/', protect, isReceptionist, createToken);
 
 // Route: GET /api/v1/tokens/queue
 // Access: Private (Doctor Only)
