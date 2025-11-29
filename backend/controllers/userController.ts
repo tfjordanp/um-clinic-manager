@@ -8,7 +8,7 @@ import { JWT_SECRET, JWT_EXPIRES_IN } from '../config/config.ts';
 // Helper function to generate a JWT token
 const generateToken = (id: string, role: string): string => {
     return jwt.sign({ id, role }, JWT_SECRET, {
-        expiresIn: JWT_EXPIRES_IN as any,
+        expiresIn: JWT_EXPIRES_IN,
     });
 };
 
@@ -45,8 +45,14 @@ export const registerUser = async (req: express.Request, res: express.Response):
         // Generate token upon successful registration
         const token = generateToken(user._id.toString(), user.userRole);
 
-        res.status(201).json({ 
-            token,
+        res.cookie('jwt', token, {
+            httpOnly: true, 
+            secure: process.env.NODE_ENV === 'production', 
+            sameSite: 'strict', 
+            maxAge: JWT_EXPIRES_IN
+        });
+
+        res.status(201).json({
             user: { id: user._id, email: user.email, role: user.userRole }
         });
 
@@ -91,8 +97,14 @@ export const loginUser = async (req:express.Request, res:express.Response): Prom
         user.lastLogin = new Date();
         await user.save();
 
-        res.status(200).json({ 
-            token,
+        res.cookie('jwt', token, {
+            httpOnly: true, 
+            secure: process.env.NODE_ENV === 'production', 
+            sameSite: 'strict', 
+            maxAge: JWT_EXPIRES_IN
+        });
+
+        res.status(200).json({
             user: {
                 id: user._id,
                 email: user.email,
@@ -121,3 +133,8 @@ export const getMe = async (req:express.Request, res:express.Response): Promise<
     // user is an IUser document without the passwordHash
     res.status(200).json(user);
 };
+
+export const logout = async (req:express.Request, res:express.Response): Promise<void> => {
+    res.cookie('jwt', '', { httpOnly: true, expires: new Date(0) });
+    res.status(200).json({ success: true, message: 'Logged out.' });
+}
