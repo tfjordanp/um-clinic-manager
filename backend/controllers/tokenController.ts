@@ -1,9 +1,9 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import TokenModel, { IToken, PaymentStatus, TokenStatus } from '../models/token.ts';
+import TokenModel, { type IToken, type PaymentStatus, type TokenStatus } from '../models/token.ts';
 import UserModel from '../models/user.ts'; // To verify if doctorId is valid
 import PatientModel from '../models/patient.ts'; // To verify if patientId is valid
-import { AuthRequest } from '../middlewares/permissions.ts';
+import { type AuthRequest } from '../middlewares/permissions.ts';
 
 /**
  * @route POST /api/v1/tokens

@@ -1,15 +1,15 @@
-import { Response } from 'express';
+import express from 'express';
 import mongoose from 'mongoose';
 import PrescriptionModel from '../models/prescription.ts'; 
 import TokenModel from '../models/token.ts';
-import { AuthRequest } from '../middlewares/permissions.ts';
+import { type AuthRequest } from '../middlewares/permissions.ts';
 
 /**
  * @route POST /api/v1/prescriptions
  * @description Creates a new prescription for a given token.
  * @access Private (Doctor Only)
  */
-export const createPrescription = async (req: AuthRequest, res: Response): Promise<void> => {
+export const createPrescription = async (req: AuthRequest, res: express.Response): Promise<void> => {
     // Uses tokenRef and prescriptionDetails from the new model schema
     const { tokenId, prescriptionDetails } = req.body; 
     const doctorId = (req as any).user._id;
@@ -77,7 +77,7 @@ export const createPrescription = async (req: AuthRequest, res: Response): Promi
  * @description Retrieves all prescriptions for a specific patient by querying through the Token model.
  * @access Private (Doctor/Receptionist)
  */
-export const getPatientHistory = async (req: AuthRequest, res: Response): Promise<void> => {
+export const getPatientHistory = async (req: AuthRequest, res: express.Response): Promise<void> => {
     const patientId = req.params.patientId;
 
     try {
