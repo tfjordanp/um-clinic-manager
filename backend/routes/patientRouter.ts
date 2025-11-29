@@ -10,7 +10,7 @@ const router = express.Router();
  * @description Registers a new patient. Only accessible by Receptionists.
  * @access Private (Receptionist)
  */
-router.post('/create', protect, isReceptionist, createPatient);
+router.post('/', protect, isReceptionist, createPatient);
 
 /**
  * @route GET /api/v1/patients
