@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import 'dotenv/config';
 
 import { connectDB } from './config/mongoDB.ts';
@@ -15,11 +16,8 @@ const PORT = process.env['PORT'] || 4000;
 connectDB();
 
 app.use(express.json());
+app.use(cookieParser());
 app.use(cors());
-
-app.get('/',(_,res)=>{
-    res.json({good: 'BOOM'});
-});
 
 app.use('/api/v1/user', userRouter);
 app.use('/api/v1/patients', patientRouter);
