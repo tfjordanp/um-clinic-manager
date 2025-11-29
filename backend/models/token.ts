@@ -4,6 +4,7 @@ export interface IToken extends Document {
     tokenNumber: number;
     patientRef: Types.ObjectId; // Reference to Patient
     receptionistRef: Types.ObjectId; // Reference to User (Receptionist)
+    doctorRef: Types.ObjectId; // Reference to Doctor (Assigned doctor)
     assignedAt: Date;
     status: 'Waiting' | 'In Consultation' | 'Completed' | 'Cancelled';
 }
@@ -25,6 +26,12 @@ const TokenSchema: Schema = new Schema({
     },
 
     receptionistRef: {
+        type: Schema.Types.ObjectId,
+        ref: 'User', 
+        required: true,
+    },
+
+    doctorRef: {
         type: Schema.Types.ObjectId,
         ref: 'User', 
         required: true,

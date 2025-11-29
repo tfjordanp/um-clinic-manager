@@ -30,7 +30,7 @@ const BillingSchema: Schema = new Schema({
     // Relationship: Bill created by one Receptionist
     receptionistRef: {
         type: Schema.Types.ObjectId,
-        ref: 'User', 
+        ref: 'User',
         required: true,
     },
 

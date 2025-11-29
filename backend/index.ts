@@ -5,6 +5,7 @@ import 'dotenv/config';
 import { connectDB } from './config/mongoDB.ts';
 
 import userRouter from './routes/userRouter.ts';
+import patientRouter from './routes/patientRouter.ts';
 
 const app = express();
 const PORT = process.env['PORT'] || 4000;
@@ -19,6 +20,7 @@ app.get('/',(_,res)=>{
 });
 
 app.use('/api/v1/user', userRouter);
+app.use('/api/v1/patients', patientRouter);
 
 
 app.listen(PORT, err => {
