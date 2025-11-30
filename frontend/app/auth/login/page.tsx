@@ -48,10 +48,14 @@ const LoginPage: React.FC = () => {
     try {
       const { user } = await loginUser(values);
 
-      await loginUser(values);
       toast.success('Login successful! Redirecting...');
+      if (user?.userRole === 'Receptionist'){
+        setTimeout(() => router.push('/dashboard/receptionist/'), 1200);
+      }
+      else{
+        setTimeout(() => router.push('/dashboard/doctor/'), 1200);
+      }
       
-      setTimeout(() => router.push('/dashboard'), 1200);
     } catch (err: any) {
       toast.error(err.message || 'Login failed');
     }
