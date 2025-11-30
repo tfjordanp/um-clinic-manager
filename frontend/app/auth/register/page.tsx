@@ -21,8 +21,10 @@ import {
   FormControl,
   FormMessage,
 } from '@/components/ui/form';
-import { Notification } from '@/app/components/notification';
-import { ClinicFooter } from '@/app/components/clinic-footer';
+import { Notification } from '@/components/notification';
+import { ClinicFooter } from '@/components/clinic-footer';
+
+import { registerUser } from '@/lib/api';
 
 const registerSchema = z
   .object({
@@ -65,23 +67,21 @@ const RegisterPage: React.FC = () => {
 
   const onSubmit = async (values: RegisterFormData) => {
     try {
-      const payload = {
+      await registerUser({
+        fullName: values.fullName,
         email: values.email,
         passwordHash: values.password,
-        fullName: values.fullName,
-        userRole: values.userRole,
-        description: values.description || '',
-      };
-      console.log('Payload:', payload);
+        userRole: values.userRole!,
+        description: values.description,
+      });
 
-      setNotification(null);
-      await new Promise((res) => setTimeout(res, 1200));
       setNotification('Registration successful! Redirecting...');
       setTimeout(() => router.push('/login?registered=true'), 1200);
-    } catch {
-      setNotification('Registration failed. Please try again.');
+    } catch (err: any) {
+      setNotification(err.message || 'Registration failed');
     }
   };
+
 
   return (
     <div className="min-h-screen flex items-center justify-center relative bg-blue-50">

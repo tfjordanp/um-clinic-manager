@@ -18,9 +18,12 @@ import {
   FormControl,
   FormMessage,
 } from '@/components/ui/form';
-import { Notification } from '@/app/components/notification';
-import { ClinicFooter } from '@/app/components/clinic-footer';
+import { Notification } from '@/components/notification';
+import { ClinicFooter } from '@/components/clinic-footer';
 import Image from 'next/image';
+
+import { loginUser } from '@/lib/api';
+
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -28,6 +31,7 @@ const loginSchema = z.object({
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
+
 
 const LoginPage: React.FC = () => {
   const router = useRouter();
@@ -38,17 +42,18 @@ const LoginPage: React.FC = () => {
     defaultValues: { email: '', password: '' },
   });
 
+
   const onSubmit = async (values: LoginFormData) => {
     try {
-      console.log('Logging in:', values);
-      setNotification(null);
-      await new Promise((res) => setTimeout(res, 1200));
+      const { user } = await loginUser(values);
+
       setNotification('Login successful! Redirecting...');
       setTimeout(() => router.push('/dashboard'), 1200);
-    } catch {
-      setNotification('Login failed. Please check your credentials.');
+    } catch (err: any) {
+      setNotification(err.message || 'Login failed');
     }
   };
+
 
   return (
     <div className="min-h-screen flex items-center justify-center relative bg-blue-50">

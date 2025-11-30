@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { ClinicHeader } from '@/app/components/clinic-header';
+import { ClinicHeader } from '@/components/clinic-header';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
