@@ -1,24 +1,28 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { fetchPatients, fetchAppointments, Patient, Token } from "@/lib/api";
+import { AuthContext } from "@/contexts/AuthContext";
 
 export default function ReceptionistDashboard() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [appointments, setAppointments] = useState<Token[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const {value: auth} = useContext(AuthContext);
+
   useEffect(() => {
     const loadDashboardData = async () => {
+      if (!auth)  return ;
       try {
         setLoading(true);
         const [patientData, appointmentData] = await Promise.all([
-          fetchPatients(),
-          fetchAppointments(), // If receptionist cannot access /queue, fetch tokens via a new endpoint
+          fetchPatients(auth.token),
+          fetchAppointments(auth.token), // If receptionist cannot access /queue, fetch tokens via a new endpoint
         ]);
         setPatients(patientData);
         setAppointments(appointmentData);

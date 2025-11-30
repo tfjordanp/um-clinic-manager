@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +24,7 @@ import Image from 'next/image';
 
 import { loginUser } from '@/lib/api';
 import toast from 'react-hot-toast';
+import { AuthContext } from '@/contexts/AuthContext';
 
 
 const loginSchema = z.object({
@@ -37,6 +38,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 const LoginPage: React.FC = () => {
   const router = useRouter();
   const [notification, setNotification] = useState<string | null>(null);
+  const auth = useContext(AuthContext);
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -46,10 +48,12 @@ const LoginPage: React.FC = () => {
 
   const onSubmit = async (values: LoginFormData) => {
     try {
-      const { user } = await loginUser(values);
+      const authData = await loginUser(values);
+
+      auth.setValue(authData);
 
       toast.success('Login successful! Redirecting...');
-      if (user?.userRole === 'Receptionist'){
+      if (authData.user?.userRole === 'Receptionist'){
         setTimeout(() => router.push('/dashboard/receptionist/'), 1200);
       }
       else{
