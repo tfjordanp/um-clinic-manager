@@ -29,7 +29,7 @@ export interface AuthResponse {
 }
 
 export interface Patient { id: string; firstName: string; lastName: string; contactNumber?: string; dateOfBirth?: string; registeredAt: string; }
-export interface Token { id: string; patient: Patient; doctor: { id: string; fullName: string }; status: string; paymentStatus?: string; totalAmount?: number; }
+export interface Token { _id: string; patientRef: Patient; doctor: { id: string; fullName: string }; status: string; paymentStatus?: string; totalAmount?: number; }
 
 /**
  * Helper function to extract and format error messages from Axios responses.
@@ -129,7 +129,7 @@ export const updateTokenBilling = async (
 // Fetch all tokens/appointments for receptionist dashboard
 export const fetchAppointments = async (token: string): Promise<Token[]> => {
     try {
-        const { data } = await axios.get(`${API_BASE}/tokens/`, getConfig(token)); 
+        const { data } = await axios.get(`${API_BASE}/tokens/`, getConfig(token));
         return data;
     } catch (error) {
         throw handleError(error, 'Failed to fetch appointments');
