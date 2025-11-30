@@ -46,13 +46,14 @@ export const registerUser = async (req: express.Request, res: express.Response):
         const token = generateToken(user._id.toString(), user.userRole);
 
         res.cookie('jwt', token, {
-            httpOnly: true, 
+            httpOnly: false, 
             secure: process.env.NODE_ENV === 'production', 
             sameSite: 'strict', 
             maxAge: JWT_EXPIRES_IN
         });
 
         res.status(201).json({
+            token,
             user: { id: user._id, email: user.email, role: user.userRole }
         });
 
@@ -98,13 +99,14 @@ export const loginUser = async (req:express.Request, res:express.Response): Prom
         await user.save();
 
         res.cookie('jwt', token, {
-            httpOnly: true, 
+            httpOnly: false, 
             secure: process.env.NODE_ENV === 'production', 
             sameSite: 'strict', 
             maxAge: JWT_EXPIRES_IN
         });
 
         res.status(200).json({
+            token,
             user: {
                 id: user._id,
                 email: user.email,

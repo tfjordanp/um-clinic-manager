@@ -98,7 +98,7 @@ export const getDoctorQueue = async (req: AuthRequest, res: express.Response): P
 export const getAll = async (req: AuthRequest, res: express.Response): Promise<void> => {
     
     try{
-        const tokens = await PatientModel.find();
+        const tokens = await PatientModel.find().populate('patient', 'firstName lastName contactNumber');
         res.status(200).json(tokens);
     } catch(error){
         res.status(500).json({message: String(error)});
