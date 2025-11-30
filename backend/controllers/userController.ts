@@ -109,7 +109,7 @@ export const loginUser = async (req:express.Request, res:express.Response): Prom
                 id: user._id,
                 email: user.email,
                 fullName: user.fullName,
-                role: user.userRole,
+                userRole: user.userRole,
                 avatarUrl: user.avatarUrl
             },
             message: `Login successful. Welcome, ${user.userRole}.`

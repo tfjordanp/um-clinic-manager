@@ -46,7 +46,7 @@ export const createToken = async (req: AuthRequest, res: express.Response): Prom
         const newToken: IToken = new TokenModel({
             patient: patient._id,
             doctor: doctor._id,
-            issuedBy: receptionistId,
+            receptionistRef: receptionistId,
             status: 'Pending',
         });
 
@@ -93,6 +93,17 @@ export const getDoctorQueue = async (req: AuthRequest, res: express.Response): P
         console.error('[GET QUEUE ERROR]', error);
         res.status(500).json({ message: 'Server error retrieving doctor queue.' });
     }
+};
+
+export const getAll = async (req: AuthRequest, res: express.Response): Promise<void> => {
+    
+    try{
+        const tokens = await PatientModel.find();
+        res.status(200).json(tokens);
+    } catch(error){
+        res.status(500).json({message: String(error)});
+    }
+
 };
 
 /**

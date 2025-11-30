@@ -11,10 +11,20 @@ import patientRouter from './routes/patientRouter.ts';
 import tokenRouter from './routes/tokenRouter.ts';
 import prescriptionRouter from './routes/prescriptionRouter.ts';
 
+import { clearDatabase } from './dev/refresh.ts';
+import { seedDatabase } from './dev/seed.ts';
+
 const app = express();
 const PORT = process.env['PORT'] || 4000;
 
-connectDB();
+(async () => {
+    await connectDB();
+    if (process.env.NODE_ENV !== 'production'){
+        await clearDatabase();
+        await seedDatabase();
+    }
+})();
+
 
 app.use(express.json());
 app.use(cookieParser());

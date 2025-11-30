@@ -5,7 +5,8 @@ import {
     createToken, 
     getDoctorQueue, 
     updateTokenBillingStatus, 
-    updateTokenStatus 
+    updateTokenStatus ,
+    getAll,
 } from '../controllers/tokenController.ts';
 
 const router = Router();
@@ -30,5 +31,6 @@ router.put('/:id/status', protect, isClinicStaff, updateTokenStatus);
 // Description: Allows a receptionist to update the payment status and amount of a token.
 router.put('/:id/billing', protect, isReceptionist, updateTokenBillingStatus);
 
+router.get('/',protect,isReceptionist,getAll);
 
 export default router;
