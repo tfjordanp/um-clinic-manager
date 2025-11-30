@@ -23,6 +23,7 @@ import { ClinicFooter } from '@/components/clinic-footer';
 import Image from 'next/image';
 
 import { loginUser } from '@/lib/api';
+import toast from 'react-hot-toast';
 
 
 const loginSchema = z.object({
@@ -47,10 +48,12 @@ const LoginPage: React.FC = () => {
     try {
       const { user } = await loginUser(values);
 
-      setNotification('Login successful! Redirecting...');
+      await loginUser(values);
+      toast.success('Login successful! Redirecting...');
+      
       setTimeout(() => router.push('/dashboard'), 1200);
     } catch (err: any) {
-      setNotification(err.message || 'Login failed');
+      toast.error(err.message || 'Login failed');
     }
   };
 

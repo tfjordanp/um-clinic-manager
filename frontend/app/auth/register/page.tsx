@@ -26,6 +26,8 @@ import { ClinicFooter } from '@/components/clinic-footer';
 
 import { registerUser } from '@/lib/api';
 
+import toast from 'react-hot-toast';
+
 const registerSchema = z
   .object({
     fullName: z.string().min(3, 'Full name is required'),
@@ -75,10 +77,10 @@ const RegisterPage: React.FC = () => {
         description: values.description,
       });
 
-      setNotification('Registration successful! Redirecting...');
+      toast.success('Registration success...');
       setTimeout(() => router.push('/login?registered=true'), 1200);
     } catch (err: any) {
-      setNotification(err.message || 'Registration failed');
+      toast.error(err.message || 'Registration failed');
     }
   };
 
