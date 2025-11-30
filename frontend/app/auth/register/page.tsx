@@ -72,13 +72,13 @@ const RegisterPage: React.FC = () => {
       await registerUser({
         fullName: values.fullName,
         email: values.email,
-        passwordHash: values.password,
+        password: values.password,
         userRole: values.userRole!,
         description: values.description,
       });
 
       toast.success('Registration success...');
-      setTimeout(() => router.push('/login?registered=true'), 1200);
+      setTimeout(() => router.push('/auth/login?registered=true'), 1200);
     } catch (err: any) {
       toast.error(err.message || 'Registration failed');
     }

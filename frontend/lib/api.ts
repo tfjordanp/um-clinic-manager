@@ -4,7 +4,7 @@ export const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:45
 export interface RegisterPayload {
   fullName: string;
   email: string;
-  passwordHash: string;
+  password: string;
   userRole: 'Doctor' | 'Receptionist';
   description?: string;
 }
