@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
 import 'dotenv/config';
 
 import { connectDB } from './config/mongoDB.ts';
@@ -18,6 +19,8 @@ connectDB();
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors());
+
+app.use(morgan('common'));
 
 app.use('/api/v1/user', userRouter);
 app.use('/api/v1/patients', patientRouter);
