@@ -60,7 +60,7 @@ export default function ReceptionistDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [auth]);
+  }, [auth,openToken,openRegister]);
 
   useEffect(() => {
     loadData();
