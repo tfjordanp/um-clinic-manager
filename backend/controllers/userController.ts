@@ -136,7 +136,16 @@ export const getMe = async (req:express.Request, res:express.Response): Promise<
     res.status(200).json(user);
 };
 
+export const getDoctors = async (req:express.Request, res:express.Response): Promise<void> => {
+    try{
+        const doctors = await UserModel.find().where('userRole','Doctor').select('-passwordHash');
+        res.status(200).json(doctors);
+    } catch(error){
+        res.status(500).json({message: String(error)});
+    }
+};
+
 export const logout = async (req:express.Request, res:express.Response): Promise<void> => {
-    res.cookie('jwt', '', { httpOnly: true, expires: new Date(0) });
+    res.cookie('jwt', '', { httpOnly: false, expires: new Date(0) });
     res.status(200).json({ success: true, message: 'Logged out.' });
 }

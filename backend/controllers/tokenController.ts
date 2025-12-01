@@ -14,7 +14,7 @@ export const createToken = async (req: AuthRequest, res: express.Response): Prom
     const { patientId, doctorId } = req.body;
     
     // The receptionist is the one issuing the token
-    const receptionistId = (req as any).user._id;
+    const receptionistId = (req as any).user.id;
 
     if (!patientId || !doctorId) {
         res.status(400).json({ message: 'Patient ID and Doctor ID are required to issue a token.' });
@@ -44,10 +44,10 @@ export const createToken = async (req: AuthRequest, res: express.Response): Prom
 
         // 3. Create the new token document
         const newToken: IToken = new TokenModel({
-            patient: patient._id,
-            doctor: doctor._id,
+            patientRef: patient._id,
+            doctorRef: doctor._id,
             receptionistRef: receptionistId,
-            status: 'Pending',
+            status: 'Waiting',
         });
 
         const savedToken = await newToken.save();
@@ -84,7 +84,7 @@ export const getDoctorQueue = async (req: AuthRequest, res: express.Response): P
         })
         .sort({ assignedAt: 1 }) // Order by ascending token number
         // Populate the patient details for display
-        .populate('patient', 'firstName lastName contactNumber') 
+        .populate('patientRef', 'firstName lastName contactNumber') 
         .select('status patient assignedAt');
         
         res.status(200).json(queue);
@@ -98,7 +98,7 @@ export const getDoctorQueue = async (req: AuthRequest, res: express.Response): P
 export const getAll = async (req: AuthRequest, res: express.Response): Promise<void> => {
     
     try{
-        const tokens = await PatientModel.find().populate('patient', 'firstName lastName contactNumber');
+        const tokens = await TokenModel.find().populate('patientRef', 'firstName lastName contactNumber').populate('doctorRef','fullName');
         res.status(200).json(tokens);
     } catch(error){
         res.status(500).json({message: String(error)});
