@@ -21,5 +21,5 @@ Dynamic Seeding: Includes a dedicated utility using Faker.js to clear the databa
 <video src="https://github.com/tfjordanp/um-clinic-manager/blob/main/assets/UM-Internship-ClinicManagementSystem.mp4?raw=true" width="640" height="640"></video><br>
 
 <h1>DEMO PICS</h1>
-<img src="https://github.com/tfjordanp/um-clinic-manager/blob/main/assets/Capture.PNG?raw=true" width="400"/>
-<img src="https://github.com/tfjordanp/um-clinic-manager/blob/main/assets/Capture2.PNG?raw=true" width="400"/>
+<img src="https://github.com/tfjordanp/um-clinic-manager/blob/main/assets/Capture.PNG?raw=true"/>
+<img src="https://github.com/tfjordanp/um-clinic-manager/blob/main/assets/Capture2.PNG?raw=true"/>
