@@ -166,3 +166,44 @@ export const fetchAppointments = async (token: string): Promise<Token[]> => {
         throw handleError(error, 'Failed to fetch appointments');
     }
 };
+
+export const fetchAppointmentsQueue = async (token: string): Promise<Token[]> => {
+    try {
+        const { data } = await axios.get(`${API_BASE}/tokens/queue`, getConfig(token));
+        return data;
+    } catch (error) {
+        throw handleError(error, 'Failed to fetch appointments');
+    }
+};
+
+export interface Prescription {
+  id: string;
+  token: Token;
+  prescriptionDetails: string;
+}
+
+export interface CreatePrescriptionPayload {
+  tokenId: string;
+  prescriptionDetails: string;
+}
+
+export const fetchPrescriptions = async (token: string): Promise<Prescription[]> => {
+  try {
+    const { data } = await axios.get(`${API_BASE}/prescriptions/history`, getConfig(token));
+    return data;
+  } catch (error: any) {
+    throw handleError(error, "Failed to fetch prescriptions");
+  }
+};
+
+export const createPrescription = async (
+  token: string,
+  payload: CreatePrescriptionPayload
+): Promise<Prescription> => {
+  try {
+    const { data } = await axios.post(`${API_BASE}/prescriptions`, payload, getConfig(token));
+    return data;
+  } catch (error: any) {
+    throw handleError(error, "Failed to create prescription");
+  }
+};

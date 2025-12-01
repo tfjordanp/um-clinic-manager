@@ -8,11 +8,11 @@ import bcrypt from 'bcryptjs';
 
 
 const SEED_CONFIG = {
-    NUM_PATIENTS: 50,
-    NUM_TOKENS: 40,
-    NUM_PRESCRIPTIONS: 30,
-    NUM_DOCTORS: 4,
-    NUM_RECEPTIONISTS: 3,
+    NUM_PATIENTS: 100,
+    NUM_TOKENS: 80,
+    NUM_PRESCRIPTIONS: 50,
+    NUM_DOCTORS: 15,
+    NUM_RECEPTIONISTS: 10,
 };
 
 /**

@@ -3,7 +3,8 @@ import { isDoctor, isClinicStaff } from '../middlewares/permissions.ts';
 import protect from '../middlewares/protect.ts';
 import { 
     createPrescription,
-    getPatientHistory
+    getPatientHistory,
+    getAll
 } from '../controllers/prescriptionController.ts';
 
 const router = Router();
@@ -17,5 +18,7 @@ router.post('/', protect, isDoctor, createPrescription);
 // Access: Private (Doctor/Receptionist)
 // Description: Allows staff to retrieve a patient's full prescription history.
 router.get('/history/:patientId', protect, isClinicStaff, getPatientHistory);
+
+router.get('/history', protect, isDoctor, getAll);
 
 export default router;

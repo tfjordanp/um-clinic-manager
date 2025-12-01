@@ -117,3 +117,39 @@ export const getPatientHistory = async (req: AuthRequest, res: express.Response)
         res.status(500).json({ message: 'Server error retrieving patient history.' });
     }
 };
+
+export const getAll = async (req: AuthRequest, res: express.Response): Promise<void> => {
+    try {
+
+        // 1. Find all Token IDs belonging to the patient
+        const tokens = await TokenModel.find({ user: req.user?.id }).select('_id');
+        const tokenIds = tokens.map(t => t._id);
+
+        if (tokenIds.length === 0) {
+            res.status(200).json([]); // No prescriptions found if no tokens exist
+            return;
+        }
+        
+        // 2. Find prescriptions using the collected token IDs
+        const history = await PrescriptionModel.find({ 
+            tokenRef: { $in: tokenIds } 
+        })
+        .sort({ datePrescribed: -1 })
+        // 3. Nested Population: Get doctor details via the Token
+        .populate({
+            path: 'tokenRef',
+            select: 'issuedAt doctor', // Fields needed from Token
+            populate: {
+                path: 'doctorRef', // Populate the 'doctor' field nested inside the Token
+                select: 'fullName username', // Fields needed from the User (Doctor)
+            }
+        });
+
+        res.status(200).json(history);
+
+    } catch (error) {
+        console.error('[GET PRESCRIPTION HISTORY ERROR]', error);
+        res.status(500).json({ message: 'Server error retrieving patient history.' });
+    }
+};
+

@@ -80,7 +80,7 @@ export const getDoctorQueue = async (req: AuthRequest, res: express.Response): P
         // Find tokens that are 'Pending' or 'Consulting' for the logged-in doctor
         const queue = await TokenModel.find({
             doctor: doctorId,
-            status: { $in: ['Pending', 'Consulting'] }
+            /*status: { $in: ['Pending', 'Consulting'] }*/
         })
         .sort({ assignedAt: 1 }) // Order by ascending token number
         // Populate the patient details for display

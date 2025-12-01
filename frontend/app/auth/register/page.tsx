@@ -21,7 +21,6 @@ import {
   FormControl,
   FormMessage,
 } from '@/components/ui/form';
-import { Notification } from '@/components/notification';
 import { ClinicFooter } from '@/components/clinic-footer';
 
 import { registerUser } from '@/lib/api';
@@ -104,8 +103,6 @@ const RegisterPage: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl p-10 border border-gray-100"
       >
-        {notification && <Notification message={notification} onClose={() => setNotification(null)} />}
-
         <div className="mb-8 text-center">
           <h1 className="text-4xl font-extrabold text-blue-900 mb-2">Create Account</h1>
           <p className="text-gray-600">Sign up to access the clinic management system</p>
