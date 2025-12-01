@@ -29,8 +29,17 @@ export interface AuthResponse {
 }
 
 export interface Patient { id: string; firstName: string; lastName: string; contactNumber?: string; dateOfBirth?: string; registeredAt: string; }
-export interface Token { _id: string; patientRef: Patient; doctor: { id: string; fullName: string }; status: string; paymentStatus?: string; totalAmount?: number; }
-
+export interface Token { _id: string; patientRef: Patient; doctorRef: { id: string; fullName: string }; status: string; paymentStatus?: string; totalAmount?: number; }
+export interface User {
+    id:string;
+    email: string;
+    userRole: 'Doctor' | 'Receptionist';
+    fullName: string;
+    avatarUrl: string;
+    createdAt: Date;
+    lastLogin: Date;
+    description: string;
+};
 /**
  * Helper function to extract and format error messages from Axios responses.
  */
@@ -66,6 +75,7 @@ export async function loginUser(payload: LoginPayload): Promise<AuthResponse> {
     }
 }
 
+
 /**
  * Helper function to create the Axios configuration with the Authorization header.
  */
@@ -74,6 +84,27 @@ const getConfig = (token: string): AxiosRequestConfig => ({
         Authorization: `Bearer ${token}`,
     },
 });
+
+export async function logoutUser(token: string): Promise<void> {
+    try {
+        // Axios handles the POST request and throws error on 4xx/5xx status
+        const { data } = await axios.post(`${API_BASE}/user/logout`,null, getConfig(token));
+        return data;
+    } catch (error) {
+        throw handleError(error, 'Logout failed');
+    }
+}
+
+export async function fetchDoctors(token: string): Promise<User[]> {
+    try {
+        // Axios handles the POST request and throws error on 4xx/5xx status
+        const { data } = await axios.get(`${API_BASE}/user/doctors`, getConfig(token));
+        return data.map((d:any)=>({...d,id:d._id}));
+    } catch (error) {
+        throw handleError(error,'');
+    }
+}
+
 
 // Patients
 export const fetchPatients = async (token: string, name?: string): Promise<Patient[]> => {

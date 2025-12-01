@@ -1,5 +1,5 @@
 "use client";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -30,37 +30,41 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+import { ReceptionistSidebar } from "@/components/ReceptionistSidebar";
+import TopNav from "@/components/TopNav";
+import RegisterPatientModal from "@/components/modals/RegisterPatientModal";
+import IssueTokenModal from "@/components/modals/IssueTokenModal";
+import FloatingNewPatientButton from "@/components/FloatingNewPatientButton";
+
+
 export default function ReceptionistDashboard() {
+  const { value: auth } = useContext(AuthContext);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [appointments, setAppointments] = useState<Token[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [search , setSearch ] = useState('');
 
-  const { value: auth } = useContext(AuthContext);
+  const [openRegister, setOpenRegister] = useState(false);
+  const [openToken, setOpenToken] = useState(false);
 
-  // ----------------------------------------
-  // LOAD DASHBOARD
-  // ----------------------------------------
-  useEffect(() => {
-    const loadDashboard = async () => {
-      if (!auth) return;
-      try {
-        setLoading(true);
-        const [patientData, appointmentData] = await Promise.all([
-          fetchPatients(auth.token),
-          fetchAppointments(auth.token),
-        ]);
-        setPatients(patientData);
-        setAppointments(appointmentData);
-      } catch (err: any) {
-        toast.error(err.message || "Failed to load dashboard");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadDashboard();
+  const loadData = useCallback(async () => {
+    if (!auth) return;
+    try {
+      setLoading(true);
+      const [p, a] = await Promise.all([fetchPatients(auth.token), fetchAppointments(auth.token)]);
+      setPatients(p);
+      setAppointments(a);
+      console.log('appointments',a);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to load data");
+    } finally {
+      setLoading(false);
+    }
   }, [auth]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   // ----------------------------------------
   // SEARCH FILTER
@@ -76,7 +80,7 @@ export default function ReceptionistDashboard() {
   // CHART DATA
   // ----------------------------------------
   const appointmentsPerDay = appointments.reduce((map: any, token) => {
-    const day = token._id.slice(0, 10);
+    const day = token.doctorRef.fullName.replace(/ \w*$/g,'');
     map[day] = (map[day] || 0) + 1;
     return map;
   }, {});
@@ -85,6 +89,7 @@ export default function ReceptionistDashboard() {
     day,
     count: appointmentsPerDay[day],
   }));
+  console.log(lineData);
 
   const paymentStats = [
     {
@@ -103,65 +108,42 @@ export default function ReceptionistDashboard() {
   // RENDER
   // ----------------------------------------
   return (
-    <div className="p-6 space-y-6">
-      <motion.h1
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-3xl font-bold text-blue-900"
-      >
-        Receptionist Dashboard
-      </motion.h1>
+    <div className="flex h-screen bg-gray-50">
+      <ReceptionistSidebar />
 
-      {/* TOP STATS */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <Card>
-            <CardHeader>
-              <CardTitle>Total Patients</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-semibold">
-                {loading ? "..." : patients.length}
-              </p>
-              <Link href="/dashboard/receptionist/patients">
-                <Button className="mt-2 w-full">View All</Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </motion.div>
+      <div className="flex-1 flex flex-col">
+        <TopNav />
 
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <Card>
-            <CardHeader>
-              <CardTitle>Total Appointments</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-semibold">
-                {loading ? "..." : appointments.length}
-              </p>
-              <Link href="/dashboard/receptionist/appointments">
-                <Button className="mt-2 w-full">View All</Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <main className="p-6 overflow-auto flex-1">
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-blue-800">Receptionist Dashboard</h1>
 
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Link href="/dashboard/receptionist/new-patient">
-                <Button className="w-full">Register New Patient</Button>
-              </Link>
-              <Link href="/dashboard/receptionist/new-token">
-                <Button className="w-full">Issue Token</Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
+              <div className="flex gap-3">
+                <Button onClick={() => setOpenRegister(true)}>Register Patient</Button>
+                <Button onClick={() => setOpenToken(true)}>Issue Token</Button>
+              </div>
+            </div>
+
+            {/* Quick widgets (kept compact) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="p-4 bg-white rounded-lg shadow">
+                <div className="text-sm text-gray-500">Patients</div>
+                <div className="text-2xl font-semibold">{loading ? "..." : patients.length}</div>
+              </div>
+
+              <div className="p-4 bg-white rounded-lg shadow">
+                <div className="text-sm text-gray-500">Appointments</div>
+                <div className="text-2xl font-semibold">{loading ? "..." : appointments.length}</div>
+              </div>
+
+              <div className="p-4 bg-white rounded-lg shadow">
+                <div className="text-sm text-gray-500">Pending Billing</div>
+                <div className="text-2xl font-semibold">
+                  {loading ? "..." : appointments.filter((t) => t.paymentStatus === "Pending").length}
+                </div>
+              </div>
+            </div>
 
       {/* CHARTS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -273,6 +255,15 @@ export default function ReceptionistDashboard() {
           )}
         </CardContent>
       </Card>
+      </motion.div>
+        </main>
+      </div>
+
+      <RegisterPatientModal open={openRegister} onOpenChange={setOpenRegister} onSuccess={loadData} />
+      <IssueTokenModal open={openToken} onOpenChange={setOpenToken} onSuccess={loadData} />
+
+      {/* Floating quick action */}
+      <FloatingNewPatientButton onSuccess={loadData} />
     </div>
   );
 }
